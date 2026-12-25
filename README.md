@@ -1,10 +1,16 @@
 # Gravity Well — Sins of a Solar Empire II Map & Scenario Editor
 
-**Developed by Commander Aze**
+**Developed by [Commander Aze](https://github.com/CommanderAze)**
 
 **Gravity Well** is a fast, modern, standalone Windows map and scenario editor for **Sins of a Solar Empire II**.
 
-It was built because creating, balancing, and packaging custom maps shouldn't require wrestling with clunky legacy tools, losing hours of work to missing undo/autosave, or manually zipping JSON files for [mod.io/g/sins2](https://mod.io/g/sins2). Gravity Well automatically links to your local Sins 2 installation (and your installed mods), renders real in-game icons and NPC ability ranges, validates fairness (including Advanced Start), and exports ready-to-upload `mod.io` packages in one click.
+It was built because creating, balancing, and packaging custom maps shouldn't require wrestling with clunky legacy tools, losing hours of work to missing undo/autosave, or manually zipping JSON files for [mod.io/g/sins2](https://mod.io/g/sins2). Huge credit to the Stardock & Ironclad dev team for building **SolarForge** and opening up the Sins 2 schemas and modding ecosystem — Gravity Well is a community-built alternative aimed at making mapmaking a little easier to jump into with a clean, modern UI.
+
+## Preview
+
+| Galaxy Editor & Tactical Overlays | Fair Random Galaxy Generator | 1-Click mod.io Export |
+| :---: | :---: | :---: |
+| ![Gravity Well Galaxy Console](docs/screenshots/01_galaxy_console.png) | ![Fair Random Galaxy Generator](docs/screenshots/02_fair_galaxy_generator.png) | ![mod.io Export Subsystem](docs/screenshots/03_modio_export.png) |
 
 ---
 
@@ -32,7 +38,7 @@ It was built because creating, balancing, and packaging custom maps shouldn't re
 
 ### Option 1: Portable Windows App (Recommended — Easiest)
 
-1. Go to the [**Releases**](../../releases) page and download **`Gravity-Well-1.0.0-Portable.exe`** (or the latest version).
+1. Go to the [**Releases**](https://github.com/CommanderAze/gravity-well/releases) page and download **`Gravity-Well-1.0.0-Portable.exe`** (or the latest version).
 2. Double-click **`Gravity-Well-1.0.0-Portable.exe`** to launch — no installer, admin rights, or extra runtimes needed.
 3. On startup, Gravity Well automatically detects your *Sins of a Solar Empire II* folder. If your game is in a custom location, click **`LOCATE`** in the top bar and select the folder containing `sins2.exe`.
 
@@ -44,7 +50,7 @@ It was built because creating, balancing, and packaging custom maps shouldn't re
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/gravity-well.git
+git clone https://github.com/CommanderAze/gravity-well.git
 cd gravity-well
 
 # 2. Install dependencies
@@ -120,4 +126,4 @@ In *Sins of a Solar Empire II*, **Advanced Start** is a pre-game lobby setting r
 
 ## License
 
-Released under the [MIT License](LICENSE) — Copyright © 2026 **Commander Aze**.
+Released under the [MIT License](LICENSE) — Copyright © 2026 [**Commander Aze**](https://github.com/CommanderAze).

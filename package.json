@@ -3,8 +3,16 @@
   "productName": "Gravity Well",
   "version": "1.0.0",
   "description": "Modern map & scenario editor for Sins of a Solar Empire II with 1-click mod.io export, mod loading, and fair galaxy generation.",
-  "author": "Commander Aze",
+  "author": "Commander Aze <https://github.com/CommanderAze>",
   "license": "MIT",
+  "homepage": "https://github.com/CommanderAze/gravity-well#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CommanderAze/gravity-well.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CommanderAze/gravity-well/issues"
+  },
   "keywords": [
     "sins-of-a-solar-empire-2",
     "sins2",
