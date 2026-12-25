@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --atl-black: #000000;
+  --atl-chassis: #3494c4;
+  --atl-chassis-dark: #155378;
+  --atl-line: #6cd6ff;
+  --atl-line-dim: rgba(108, 214, 255, 0.42);
+  --atl-seam: #b2f0ff;
+  --atl-cell: rgba(16, 86, 122, 0.54);
+  --atl-cell-hover: rgba(24, 128, 178, 0.78);
+  --atl-cell-active: rgba(28, 162, 218, 0.92);
+  --atl-gold: #b8b24d;
+  --atl-cyan-text: #59c8f4;
+  --atl-white: #e8faff;
+}
+
+body {
+  background-color: #000000;
+  color: var(--atl-white);
+  font-family: "Exo 2", "Segoe UI", system-ui, sans-serif;
+}
+
+.font-atlantis {
+  font-family: "Orbitron", "Exo 2", sans-serif;
+}
+
+/* bright glowy divider seam between console panels */
+.atl-light-seam {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(64, 185, 240, 0.15) 0%,
+    #7ee2ff 18%,
+    #dcf9ff 50%,
+    #7ee2ff 82%,
+    rgba(64, 185, 240, 0.15) 100%
+  );
+  box-shadow: 0 0 10px rgba(72, 206, 255, 0.85), 0 0 3px rgba(220, 249, 255, 0.9);
+}
+
+/* Atlantis pure-black panel with crisp cyan perimeter frame */
+.atl-console-panel {
+  background-color: #000000;
+  border: 1px solid rgba(108, 214, 255, 0.72);
+  box-shadow:
+    inset 0 0 18px rgba(0, 150, 220, 0.12),
+    0 0 18px rgba(0, 140, 215, 0.14);
+}
+
+/* Signature Atlantis beveled dialog frame */
+.atl-dialog-frame {
+  background-color: #000000;
+  border: 2px solid #5bc8f5;
+  box-shadow:
+    0 0 0 1px rgba(168, 235, 255, 0.35),
+    0 0 34px rgba(0, 172, 240, 0.35),
+    inset 0 0 28px rgba(10, 82, 120, 0.25);
+}
+
+/* main console button keys */
+.atl-key {
+  background: linear-gradient(180deg, rgba(22, 108, 150, 0.62) 0%, rgba(12, 66, 98, 0.72) 100%);
+  border: 1px solid rgba(114, 218, 255, 0.72);
+  color: #dff7ff;
+  transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease, color 120ms ease;
+}
+
+.atl-key:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(32, 146, 198, 0.82) 0%, rgba(16, 92, 134, 0.88) 100%);
+  border-color: #aef0ff;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(72, 206, 255, 0.45);
+}
+
+.atl-key-active {
+  background: linear-gradient(180deg, rgba(44, 184, 240, 0.92) 0%, rgba(18, 126, 178, 0.95) 100%);
+  border: 1px solid #d4f8ff;
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 12px rgba(212, 248, 255, 0.35),
+    0 0 16px rgba(56, 204, 255, 0.65);
+}
+
+/* joined bar buttons directly under the star map */
+.atl-strip-cell {
+  background: linear-gradient(180deg, rgba(20, 102, 144, 0.56) 0%, rgba(10, 58, 88, 0.68) 100%);
+  color: #dcf7ff;
+  transition: all 120ms ease;
+}
+
+.atl-strip-cell:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(32, 146, 198, 0.8) 0%, rgba(16, 90, 132, 0.86) 100%);
+  color: #ffffff;
+}
+
+.atl-strip-cell-active {
+  background: linear-gradient(180deg, rgba(44, 184, 240, 0.94) 0%, rgba(18, 126, 178, 0.96) 100%);
+  color: #ffffff;
+  box-shadow: inset 0 0 12px rgba(220, 249, 255, 0.45);
+}
+
+/* rounded pill capsules for subset filters and symmetry toggles */
+.atl-capsule {
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #1b96c4 0%, #0d6287 100%);
+  border: 1px solid rgba(130, 228, 255, 0.85);
+  color: #eafaff;
+  box-shadow: 0 0 8px rgba(0, 176, 240, 0.25);
+  transition: all 120ms ease;
+}
+
+.atl-capsule:hover:not(:disabled) {
+  background: linear-gradient(180deg, #28b4e6 0%, #1380ad 100%);
+  border-color: #d6f8ff;
+  box-shadow: 0 0 12px rgba(72, 206, 255, 0.55);
+}
+
+.atl-capsule-dim {
+  border-radius: 9999px;
+  background: rgba(11, 56, 84, 0.55);
+  border: 1px solid rgba(92, 192, 236, 0.55);
+  color: #9be0f7;
+  transition: all 120ms ease;
+}
+
+.atl-capsule-dim:hover:not(:disabled) {
+  background: rgba(20, 96, 138, 0.78);
+  border-color: #8ce2ff;
+  color: #ffffff;
+}
+
+/* little olive-gold status square */
+.atl-pip-gold {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #c4be54;
+  box-shadow: 0 0 5px rgba(196, 190, 84, 0.65);
+  flex-shrink: 0;
+}
+
+.atl-pip-cyan {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #72e6ff;
+  box-shadow: 0 0 6px rgba(114, 230, 255, 0.85);
+  flex-shrink: 0;
+}
+
+/* vertical blinking-vibe LED rail down the left edge */
+.atl-led-ladder {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #d6f8ff 0px,
+    #70dbff 2px,
+    #1c8cc2 3.5px,
+    transparent 3.5px,
+    transparent 7px
+  );
+  filter: drop-shadow(0 0 6px rgba(72, 206, 255, 0.75));
+}
+
+/* Clean dark Atlantis inputs & selects */
+.atl-input {
+  background-color: #020c14;
+  border: 1px solid rgba(102, 208, 252, 0.55);
+  color: #e4f8ff;
+}
+
+.atl-input:focus {
+  outline: none;
+  border-color: #a6eeff;
+  box-shadow: 0 0 8px rgba(72, 206, 255, 0.4);
+}
+
+/* stops the canvas behind native <dialog> modals from scrolling like a haunted webpage */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Crisp Atlantis cyan scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 138, 186, 0.55);
+  border: 1px solid rgba(114, 218, 255, 0.55);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 182, 236, 0.8);
+}
