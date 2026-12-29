@@ -26,8 +26,9 @@ It was built because creating, balancing, and packaging custom maps shouldn't re
   - Display real in-game **NPC Ability & Raid Ranges** parsed from `.player` entity definitions.
   - Inspect **1–4 Jump Hop Overlays**, a custom **Well-Range Ruler** (`10W` / `20W` / `30W`), **Homeworld Jump Distances**, and **Advanced Start Readiness (≤ 2 Normal Jumps)**.
 - **Copy, Mirror & Rotational Symmetry** — Mirror entire sectors across X/Y axes or clone in 2-, 3-, 4-, or 6-way rotational symmetry (nodes, parent hierarchies, and jump lanes included), plus live symmetry placement axes.
-- **1-Click Local Play & mod.io Export** —
+- **1-Click Local Play, Map Packs & mod.io Export** —
   - **Export mod.io Ready `.ZIP`** — Generates a properly structured root-level `.zip` (no broken wrapper folder!) containing `.mod_meta_data` (`compatibility_version: 2`), `uniforms/scenario.uniforms`, `localized_text/en.localized_text`, an auto-rendered `800×775` `picture.png`, and `scenarios/<slug>.scenario`.
+  - **Multi-Map Pack Builder** — Bundle multiple maps (snapshots from the editor and/or existing `.scenario` files from disk) into a single `mod.io` `.zip` upload or 1-click Local Mod install with automatically merged `uniforms/scenario.uniforms` and `localized_text/en.localized_text`.
   - **1-Click Drop-In Scenario** — Installs directly to `%LOCALAPPDATA%\sins2\drop_in_scenarios\` for instant singleplayer & auto-streaming multiplayer testing.
   - **1-Click Local Mod Install** — Installs directly to `%LOCALAPPDATA%\sins2\mods\` for testing under **Modding → Local**.
 - **Built-in Autosave, Undo/Redo & Guided Walkthrough** — 60-step Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), automatic background autosave, hover tooltips across every control and planet, and an interactive 8-step **GUIDE** spotlight.

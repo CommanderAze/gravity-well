@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('gravityWell', {
   browseExtraModFolder: () => ipcRenderer.invoke('mods:browse-extra'),
   loadVanillaScenario: (fullPath: string) => ipcRenderer.invoke('scenario:load-file', fullPath),
   openScenarioDialog: () => ipcRenderer.invoke('scenario:open-dialog'),
+  openScenarioFilesForPack: () => ipcRenderer.invoke('scenario:open-multi-dialog'),
   saveModIoZip: (suggestedName: string, base64Zip: string) =>
     ipcRenderer.invoke('export:save-modio-zip', suggestedName, base64Zip),
   installLocalMod: (modSlug: string, files: { relativePath: string; base64Data: string }[]) =>

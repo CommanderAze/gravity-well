@@ -173,6 +173,7 @@ export interface GravityWellAPI {
     scenarioInfo: any
     galaxyChart: any
   } | null>
+  openScenarioFilesForPack: () => Promise<{ fileName: string; base64Data: string }[]>
   saveModIoZip: (suggestedName: string, base64Zip: string) => Promise<{ saved: boolean; path?: string }>
   installLocalMod: (
     modSlug: string,

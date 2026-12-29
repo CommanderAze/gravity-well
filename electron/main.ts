@@ -673,6 +673,23 @@ app.whenReady().then(() => {
     return readScenarioArchive(res.filePaths[0])
   })
 
+  ipcMain.handle('scenario:open-multi-dialog', async () => {
+    if (!mainWindow) return []
+    const localAppData = process.env.LOCALAPPDATA || app.getPath('appData')
+    const dropInDir = path.join(localAppData, 'sins2', 'drop_in_scenarios')
+    const res = await dialog.showOpenDialog(mainWindow, {
+      title: 'Add .scenario File(s) to Map Pack',
+      defaultPath: fs.existsSync(dropInDir) ? dropInDir : undefined,
+      filters: [{ name: 'Sins 2 Scenario', extensions: ['scenario'] }],
+      properties: ['openFile', 'multiSelections'],
+    })
+    if (res.canceled || res.filePaths.length === 0) return []
+    return res.filePaths.map((fp) => ({
+      fileName: path.basename(fp),
+      base64Data: fs.readFileSync(fp).toString('base64'),
+    }))
+  })
+
   ipcMain.handle('export:save-modio-zip', async (_evt, suggestedName: string, base64Zip: string) => {
     if (!mainWindow) return { saved: false }
     const res = await dialog.showSaveDialog(mainWindow, {

@@ -376,3 +376,233 @@ export async function buildModPackage(
     localFiles,
   }
 }
+
+export interface MapPackEntry {
+  id: string
+  slug: string
+  displayName: string
+  shortDescription: string
+  playerCount: number
+  starCount: number
+  planetCount: number
+  scenarioBase64: string
+  previewDataUrl: string | null
+  sourceLabel: string
+}
+
+export interface MapPackConfig {
+  packSlug: string
+  displayName: string
+  shortDescription: string
+  author: string
+  displayVersion: string
+  compatibilityVersion: number
+  logoDataUrl: string | null
+}
+
+function base64ToUint8(base64: string): Uint8Array {
+  const binary = atob(base64)
+  const arr = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i)
+  return arr
+}
+
+export async function createMapPackEntryFromDoc(
+  doc: MapDocument,
+  picturePngBytes: Uint8Array,
+  previewDataUrl: string
+): Promise<MapPackEntry> {
+  const slug = sanitizeSlug(doc.meta.scenarioSlug || doc.meta.displayName)
+  const displayName = doc.meta.displayName.trim() || slug
+  const shortDescription =
+    doc.meta.shortDescription.trim() || `${displayName} — custom Sins 2 scenario.`
+
+  const scenarioZip = new JSZip()
+  scenarioZip.file('scenario_info.json', JSON.stringify(buildScenarioInfoJson(doc, slug), null, 2))
+  scenarioZip.file('galaxy_chart.json', JSON.stringify(buildGalaxyChartJson(doc), null, 2))
+  scenarioZip.file('galaxy_chart_fillings.json', JSON.stringify({ version: 1 }, null, 2))
+  scenarioZip.file('picture.png', picturePngBytes)
+  const scenarioBytes = await scenarioZip.generateAsync({ type: 'uint8array' })
+
+  const starCount = doc.nodes.filter((n) => isStarNode(n.filling_name)).length
+  return {
+    id: `${slug}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    slug,
+    displayName,
+    shortDescription,
+    playerCount: doc.meta.playerCount,
+    starCount,
+    planetCount: doc.nodes.length - starCount,
+    scenarioBase64: uint8ToBase64(scenarioBytes),
+    previewDataUrl,
+    sourceLabel: 'Editor Snapshot',
+  }
+}
+
+export async function parseScenarioFileForPack(
+  fileName: string,
+  scenarioBytes: Uint8Array
+): Promise<MapPackEntry> {
+  const zip = await JSZip.loadAsync(scenarioBytes)
+  const infoText = await zip.file('scenario_info.json')?.async('text')
+  const info = infoText ? JSON.parse(infoText) : {}
+  const picEntry = zip.file('picture.png')
+  let previewDataUrl: string | null = null
+  if (picEntry) {
+    const picBytes = await picEntry.async('uint8array')
+    previewDataUrl = `data:image/png;base64,${uint8ToBase64(picBytes)}`
+  }
+
+  const rawSlug = fileName.replace(/\.scenario$/i, '')
+  const slug = sanitizeSlug(rawSlug)
+  const niceName = rawSlug
+    .replace(/^public_/, '')
+    .split(/[_\s-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+
+  return {
+    id: `${slug}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    slug,
+    displayName: niceName || slug,
+    shortDescription: `Included in custom Sins of a Solar Empire II map pack.`,
+    playerCount: info?.desired_player_slots_configuration?.player_count ?? 2,
+    starCount: Array.isArray(info?.star_counts) ? info.star_counts[0] : 1,
+    planetCount: Array.isArray(info?.planet_counts) ? info.planet_counts[0] : 0,
+    scenarioBase64: uint8ToBase64(scenarioBytes),
+    previewDataUrl,
+    sourceLabel: fileName,
+  }
+}
+
+// Bundles N scenarios into a single root-level mod.io .zip:
+// one uniforms/scenario.uniforms array + one merged en.localized_text + scenarios/<slug>.scenario for each map.
+export async function buildMapPackModPackage(
+  packMeta: MapPackConfig,
+  entries: MapPackEntry[]
+): Promise<BuiltModPackage> {
+  if (entries.length === 0) {
+    throw new Error('Add at least one map to the pack before exporting.')
+  }
+
+  const packSlug = sanitizeSlug(packMeta.packSlug || packMeta.displayName || 'custom_map_pack')
+  const packName = packMeta.displayName.trim() || 'Custom Map Pack'
+  const packDesc =
+    packMeta.shortDescription.trim() ||
+    `${packName} — ${entries.length} custom Sins of a Solar Empire II maps.`
+
+  const modZip = new JSZip()
+  const localFiles: { relativePath: string; base64Data: string }[] = []
+  const scenarioSlugs: string[] = []
+  const localizedMap: Record<string, string> = {}
+  const usedSlugs = new Set<string>()
+  let fallbackCoverBytes: Uint8Array | null = null
+
+  for (const entry of entries) {
+    // guarantee unique slugs so two maps in the same pack never clobber each other
+    let slug = sanitizeSlug(entry.slug || entry.displayName)
+    let suffix = 2
+    while (usedSlugs.has(slug)) {
+      slug = `${sanitizeSlug(entry.slug || entry.displayName)}_${suffix++}`
+    }
+    usedSlugs.add(slug)
+    scenarioSlugs.push(slug)
+
+    const displayName = entry.displayName.trim() || slug
+    const shortDesc = entry.shortDescription.trim() || `${displayName} — custom Sins 2 scenario.`
+    localizedMap[`scenario.${slug}.name`] = displayName
+    localizedMap[`scenario.${slug}.desc`] = shortDesc
+
+    // sync scenario_info.json name/desc localization keys with the final pack slug
+    const innerBytes = base64ToUint8(entry.scenarioBase64)
+    const innerZip = await JSZip.loadAsync(innerBytes)
+    const infoFile = innerZip.file('scenario_info.json')
+    if (infoFile) {
+      try {
+        const parsedInfo = JSON.parse(await infoFile.async('text'))
+        parsedInfo.name = `scenario.${slug}.name`
+        parsedInfo.description = `scenario.${slug}.desc`
+        innerZip.file('scenario_info.json', JSON.stringify(parsedInfo, null, 2))
+      } catch {
+        // leave original scenario_info.json untouched if malformed
+      }
+    }
+    if (!fallbackCoverBytes) {
+      const pic = innerZip.file('picture.png')
+      if (pic) fallbackCoverBytes = await pic.async('uint8array')
+    }
+
+    const updatedScenarioBytes = await innerZip.generateAsync({ type: 'uint8array' })
+    const relPath = `scenarios/${slug}.scenario`
+    modZip.file(relPath, updatedScenarioBytes)
+    localFiles.push({ relativePath: relPath, base64Data: uint8ToBase64(updatedScenarioBytes) })
+  }
+
+  // Pack cover image (custom logo takes priority, else first map's picture.png)
+  let logoFileName: string | undefined
+  if (packMeta.logoDataUrl) {
+    const logoBytes = dataUrlToUint8(packMeta.logoDataUrl)
+    logoFileName = 'logo.png'
+    modZip.file('logo.png', logoBytes)
+    localFiles.push({ relativePath: 'logo.png', base64Data: uint8ToBase64(logoBytes) })
+  } else if (fallbackCoverBytes) {
+    logoFileName = 'picture.png'
+    modZip.file('picture.png', fallbackCoverBytes)
+    localFiles.push({ relativePath: 'picture.png', base64Data: uint8ToBase64(fallbackCoverBytes) })
+  }
+
+  const modMeta: any = {
+    compatibility_version: packMeta.compatibilityVersion || 2,
+    display_version: packMeta.displayVersion.trim() || '1.0.0',
+    display_name: packName,
+    short_description: packDesc,
+  }
+  if (logoFileName) {
+    modMeta.logos = {
+      large_logo: logoFileName,
+      small_logo: logoFileName,
+    }
+  }
+  if (packMeta.author.trim()) modMeta.author = packMeta.author.trim()
+  const modMetaText = JSON.stringify(modMeta, null, 2)
+
+  const scenarioUniformsText = JSON.stringify(
+    {
+      version: 1,
+      scenarios: scenarioSlugs,
+      fake_server_scenarios: [],
+      dlc_scenarios: [],
+      dlc_multiplayer_scenarios: [],
+    },
+    null,
+    2
+  )
+
+  const localizedText = JSON.stringify(localizedMap, null, 2)
+
+  modZip.file('.mod_meta_data', modMetaText)
+  modZip.file('uniforms/scenario.uniforms', scenarioUniformsText)
+  modZip.file('localized_text/en.localized_text', localizedText)
+
+  localFiles.unshift(
+    { relativePath: '.mod_meta_data', base64Data: btoa(unescape(encodeURIComponent(modMetaText))) },
+    {
+      relativePath: 'uniforms/scenario.uniforms',
+      base64Data: btoa(unescape(encodeURIComponent(scenarioUniformsText))),
+    },
+    {
+      relativePath: 'localized_text/en.localized_text',
+      base64Data: btoa(unescape(encodeURIComponent(localizedText))),
+    }
+  )
+
+  const modZipBytes = await modZip.generateAsync({ type: 'uint8array' })
+
+  return {
+    slug: packSlug,
+    modIoZipBase64: uint8ToBase64(modZipBytes),
+    scenarioZipBase64: '',
+    localFiles,
+  }
+}

@@ -11,6 +11,7 @@ import type {
 } from '../types/scenario'
 import { isStarNode } from '../utils/bodyRegistry'
 import { createStarterDuelMap } from '../utils/templates'
+import type { MapPackConfig, MapPackEntry } from '../utils/scenarioCodec'
 
 export type EditorTool = 'select' | 'place' | 'lane' | 'remove' | 'pick-parent'
 
@@ -112,8 +113,16 @@ interface EditorState {
   orbitTime: number
   assets: LoadedGameAssets
   statusMessage: string | null
+  mapPackMeta: MapPackConfig
+  mapPackEntries: MapPackEntry[]
 
   // Actions
+  updateMapPackMeta: (patch: Partial<MapPackConfig>) => void
+  addMapPackEntry: (entry: MapPackEntry) => void
+  updateMapPackEntry: (id: string, patch: Partial<MapPackEntry>) => void
+  removeMapPackEntry: (id: string) => void
+  moveMapPackEntry: (id: string, direction: -1 | 1) => void
+  clearMapPack: () => void
   setAssets: (assets: LoadedGameAssets) => void
   setStatusMessage: (msg: string | null) => void
   setTool: (tool: EditorTool) => void
@@ -207,6 +216,52 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     activeModPaths: [],
   },
   statusMessage: null,
+  mapPackMeta: {
+    packSlug: 'commander_aze_map_pack',
+    displayName: 'Custom Sins 2 Map Pack',
+    shortDescription: 'A curated multi-map scenario pack for Sins of a Solar Empire II.',
+    author: '',
+    displayVersion: '1.0.0',
+    compatibilityVersion: 2,
+    logoDataUrl: null,
+  },
+  mapPackEntries: [],
+
+  updateMapPackMeta: (patch) =>
+    set((s) => ({ mapPackMeta: { ...s.mapPackMeta, ...patch } })),
+  addMapPackEntry: (entry) =>
+    set((s) => {
+      // If a snapshot with the exact same slug is already in the pack from the editor, replace it cleanly
+      const existingIdx = s.mapPackEntries.findIndex(
+        (e) => e.slug === entry.slug && e.sourceLabel === entry.sourceLabel
+      )
+      if (existingIdx >= 0) {
+        const next = [...s.mapPackEntries]
+        next[existingIdx] = entry
+        return { mapPackEntries: next }
+      }
+      return { mapPackEntries: [...s.mapPackEntries, entry] }
+    }),
+  updateMapPackEntry: (id, patch) =>
+    set((s) => ({
+      mapPackEntries: s.mapPackEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+    })),
+  removeMapPackEntry: (id) =>
+    set((s) => ({
+      mapPackEntries: s.mapPackEntries.filter((e) => e.id !== id),
+    })),
+  moveMapPackEntry: (id, direction) =>
+    set((s) => {
+      const idx = s.mapPackEntries.findIndex((e) => e.id === id)
+      if (idx < 0) return s
+      const target = idx + direction
+      if (target < 0 || target >= s.mapPackEntries.length) return s
+      const next = [...s.mapPackEntries]
+      const [item] = next.splice(idx, 1)
+      next.splice(target, 0, item)
+      return { mapPackEntries: next }
+    }),
+  clearMapPack: () => set({ mapPackEntries: [] }),
 
   setAssets: (assets) => set({ assets }),
   setStatusMessage: (statusMessage) => set({ statusMessage }),
