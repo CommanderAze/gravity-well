@@ -39,8 +39,8 @@ It was built because creating, balancing, and packaging custom maps shouldn't re
 
 ### Option 1: Portable Windows App (Recommended — Easiest)
 
-1. Go to the [**Releases**](https://github.com/CommanderAze/gravity-well/releases) page and download **`Gravity-Well-1.0.0-Portable.exe`** (or the latest version).
-2. Double-click **`Gravity-Well-1.0.0-Portable.exe`** to launch — no installer, admin rights, or extra runtimes needed.
+1. Go to the [**Releases**](https://github.com/CommanderAze/gravity-well/releases) page and download **`Gravity-Well-1.1.0-Portable.exe`** (or the latest version).
+2. Double-click **`Gravity-Well-1.1.0-Portable.exe`** to launch — no installer, admin rights, or extra runtimes needed.
 3. On startup, Gravity Well automatically detects your *Sins of a Solar Empire II* folder. If your game is in a custom location, click **`LOCATE`** in the top bar and select the folder containing `sins2.exe`.
 
 > **Windows SmartScreen Note:** Because this is an unsigned indie community executable, Windows SmartScreen may show a warning on first run. Click **More info → Run anyway** (or build it yourself from source below).
